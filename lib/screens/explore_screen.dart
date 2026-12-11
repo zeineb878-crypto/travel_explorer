@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/country_provider.dart';
+import '../widgets/country_card.dart';
 
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
@@ -12,28 +13,134 @@ class ExploreScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Explore')),
-      body: Center(child: _content(context, p)),
+      body: Column(
+        children: [
+          _searchBar(context),
+          _filters(context, p),
+          // Erreur pendant un rafraîchissement : on garde la liste visible
+          if (p.error != null && p.hasData)
+            Container(
+              width: double.infinity,
+              color: Theme.of(context).colorScheme.errorContainer,
+              padding: const EdgeInsets.all(8),
+              child: Text(p.error!.message, textAlign: TextAlign.center),
+            ),
+          Expanded(child: _body(context, p)),
+        ],
+      ),
     );
   }
 
-  Widget _content(BuildContext context, CountryProvider p) {
-    if (p.loading && !p.hasData) {
-      return const CircularProgressIndicator();
-    }
-    if (p.error != null && !p.hasData) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
+  Widget _searchBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      child: TextField(
+        decoration: const InputDecoration(
+          prefixIcon: Icon(Icons.search),
+          hintText: 'Search a country or a capital',
+          border: OutlineInputBorder(),
+        ),
+        onChanged: (value) => context.read<CountryProvider>().setQuery(value),
+      ),
+    );
+  }
+
+  Widget _filters(BuildContext context, CountryProvider p) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Row(
         children: [
-          Text(p.error!.message),
-          const SizedBox(height: 8),
-          if (p.error!.canRetry)
-            ElevatedButton(
-              onPressed: () => context.read<CountryProvider>().load(),
-              child: const Text('Retry'),
+          Expanded(
+            child: DropdownButton<String>(
+              isExpanded: true,
+              value: p.region,
+              items: p.regions
+                  .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  context.read<CountryProvider>().setRegion(value);
+                }
+              },
             ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: DropdownButton<CountrySort>(
+              isExpanded: true,
+              value: p.sort,
+              items: const [
+                DropdownMenuItem(
+                    value: CountrySort.name, child: Text('Sort by name')),
+                DropdownMenuItem(
+                    value: CountrySort.population,
+                    child: Text('Sort by population')),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  context.read<CountryProvider>().setSort(value);
+                }
+              },
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, CountryProvider p) {
+    // Premier chargement : spinner
+    if (p.loading && !p.hasData) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    // Erreur sans aucune donnée : message + Retry (si utile)
+    if (p.error != null && !p.hasData) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(p.error!.message),
+            const SizedBox(height: 8),
+            if (p.error!.canRetry)
+              ElevatedButton(
+                onPressed: () => context.read<CountryProvider>().load(),
+                child: const Text('Retry'),
+              ),
+          ],
+        ),
       );
     }
-    return Text('${p.countries.length} countries loaded');
+
+    final list = p.countries;
+
+    return RefreshIndicator(
+      onRefresh: () => context.read<CountryProvider>().load(),
+      child: list.isEmpty
+      // un ListView est nécessaire pour que le "pull" fonctionne
+          ? ListView(
+        children: const [
+          SizedBox(height: 120),
+          Center(child: Text('No country found')),
+        ],
+      )
+          : GridView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(12),
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 200,
+          childAspectRatio: 0.9,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
+        ),
+        itemCount: list.length,
+        itemBuilder: (context, i) => CountryCard(
+          country: list[i],
+          onTap: () {
+            // Étape 9 : ouvrir l'écran de détail
+          },
+        ),
+      ),
+    );
   }
 }

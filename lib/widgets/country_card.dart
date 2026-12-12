@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/country.dart';
+import 'country_flag.dart';
 
 class CountryCard extends StatelessWidget {
   const CountryCard({super.key, required this.country, required this.onTap});
@@ -17,7 +18,8 @@ class CountryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: _flag(context)),
+            // Le drapeau (avec réessai) est maintenant dans son propre widget
+            Expanded(child: CountryFlag(country: country)),
             Padding(
               padding: const EdgeInsets.all(8),
               child: Column(
@@ -42,22 +44,6 @@ class CountryCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  // Drapeau, ou une icône si l'URL est vide ou si l'image ne charge pas
-  Widget _flag(BuildContext context) {
-    final placeholder = Container(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: const Icon(Icons.flag_outlined, size: 40),
-    );
-
-    if (country.flagUrl.isEmpty) return placeholder;
-
-    return Image.network(
-      country.flagUrl,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => placeholder,
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'providers/country_provider.dart';
 import 'providers/favorites_provider.dart';
 import 'screens/explore_screen.dart';
+import 'providers/trips_provider.dart';
 
 void main() {
   runApp(
@@ -12,6 +13,7 @@ void main() {
         ChangeNotifierProvider(create: (_) => CountryProvider()..load()),
         // Étape 9 : favoris, relus depuis shared_preferences au démarrage
         ChangeNotifierProvider(create: (_) => FavoritesProvider()..load()),
+        ChangeNotifierProvider(create: (_) => TripsProvider()..load()),
       ],
       child: const MyApp(),
     ),

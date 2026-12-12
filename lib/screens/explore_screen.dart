@@ -5,7 +5,7 @@ import '../providers/country_provider.dart';
 import '../providers/favorites_provider.dart';
 import '../widgets/country_card.dart';
 import 'detail_screen.dart';
-
+import 'my_trip_screen.dart';
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
 
@@ -20,12 +20,16 @@ class ExploreScreen extends StatelessWidget {
         title: const Text('Explore'),
         actions: [
           // Nombre de favoris. Étape 10 : en faire un bouton vers My Trips
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Badge(
+          IconButton(
+            tooltip: 'My Trips',
+            icon: Badge(
               label: Text('${favs.count}'),
               isLabelVisible: favs.count > 0,
               child: const Icon(Icons.favorite),
+            ),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const MyTripsScreen()),
             ),
           ),
         ],

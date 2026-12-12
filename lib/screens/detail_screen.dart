@@ -6,6 +6,7 @@ import '../providers/favorites_provider.dart';
 import '../widgets/country_flag.dart';
 import '../widgets/weather_card.dart';
 import 'trip_form_screen.dart';
+import '../widgets/trip_budget_card.dart';
 
 // Étape 9 : écran de détail (NV-01, NV-02).
 // Le bouton retour est ajouté tout seul par l'AppBar après Navigator.push.
@@ -90,6 +91,8 @@ class DetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           WeatherCard(lat: country.lat, lng: country.lng),
+          const SizedBox(height: 16),
+          TripBudgetCard(country: country),
         ],
       ),
     );

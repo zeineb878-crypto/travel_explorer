@@ -5,6 +5,7 @@ import '../models/country.dart';
 import '../providers/favorites_provider.dart';
 import '../widgets/country_flag.dart';
 import '../widgets/weather_card.dart';
+import 'trip_form_screen.dart';
 
 // Étape 9 : écran de détail (NV-01, NV-02).
 // Le bouton retour est ajouté tout seul par l'AppBar après Navigator.push.
@@ -67,6 +68,17 @@ class DetailScreen extends StatelessWidget {
                     country.currency.isEmpty ? '-' : country.currency),
                 _infoRow(Icons.place, 'Coordinates', _coordinates()),
               ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            icon: const Icon(Icons.flight_takeoff),
+            label: const Text('Plan a trip'),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => TripFormScreen(country: country),
+              ),
             ),
           ),
           const SizedBox(height: 16),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/country_provider.dart';
+import '../providers/favorites_provider.dart';
 import '../widgets/country_card.dart';
 import 'detail_screen.dart';
 
@@ -11,9 +12,24 @@ class ExploreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.watch<CountryProvider>();
+    // watch aussi les favoris : un cœur changé sur Detail se voit ici (SM-03)
+    final favs = context.watch<FavoritesProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Explore')),
+      appBar: AppBar(
+        title: const Text('Explore'),
+        actions: [
+          // Nombre de favoris. Étape 10 : en faire un bouton vers My Trips
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Badge(
+              label: Text('${favs.count}'),
+              isLabelVisible: favs.count > 0,
+              child: const Icon(Icons.favorite),
+            ),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           _searchBar(context),
@@ -26,7 +42,7 @@ class ExploreScreen extends StatelessWidget {
               padding: const EdgeInsets.all(8),
               child: Text(p.error!.message, textAlign: TextAlign.center),
             ),
-          Expanded(child: _body(context, p)),
+          Expanded(child: _body(context, p, favs)),
         ],
       ),
     );
@@ -89,7 +105,8 @@ class ExploreScreen extends StatelessWidget {
     );
   }
 
-  Widget _body(BuildContext context, CountryProvider p) {
+  Widget _body(
+      BuildContext context, CountryProvider p, FavoritesProvider favs) {
     // Premier chargement : spinner
     if (p.loading && !p.hasData) {
       return const Center(child: CircularProgressIndicator());
@@ -137,6 +154,9 @@ class ExploreScreen extends StatelessWidget {
         itemCount: list.length,
         itemBuilder: (context, i) => CountryCard(
           country: list[i],
+          isFavorite: favs.isFavorite(list[i].id),
+          onFavoriteTap: () =>
+              context.read<FavoritesProvider>().toggle(list[i].id),
           // Étape 9 : on ouvre le détail en lui donnant le pays touché
           onTap: () => Navigator.push(
             context,

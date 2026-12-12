@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/country_provider.dart';
 import '../widgets/country_card.dart';
+import 'detail_screen.dart';
 
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
@@ -136,9 +137,13 @@ class ExploreScreen extends StatelessWidget {
         itemCount: list.length,
         itemBuilder: (context, i) => CountryCard(
           country: list[i],
-          onTap: () {
-            // Étape 9 : ouvrir l'écran de détail
-          },
+          // Étape 9 : on ouvre le détail en lui donnant le pays touché
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => DetailScreen(country: list[i]),
+            ),
+          ),
         ),
       ),
     );
